@@ -4,104 +4,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRO EDITZ</title>
+<title>PRO EDITZ 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090b13;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#15182a}
-h1{margin:0;font-size:30px}h1 span{color:#9474ff}
-p{color:#aaa}
-main{max-width:700px;margin:auto;padding:16px}
-.card{background:#171c2d;padding:16px;border-radius:15px;margin-bottom:15px}
-video{width:100%;background:#000;border-radius:10px;max-height:400px}
-button{background:#7955f5;color:white;border:0;padding:13px;border-radius:9px;font-weight:bold;margin-top:10px;cursor:pointer}
-input,select{width:100%;padding:12px;margin:8px 0;background:#252c40;color:white;border:1px solid #414b65;border-radius:8px}
-label{color:#bbb;font-size:13px}
-#caption{position:relative;text-align:center;font-weight:bold;font-size:25px;color:white;text-shadow:2px 2px 5px black}
+body{margin:0;background:#090b13;color:#fff;font-family:Arial,sans-serif}
+header{padding:17px;text-align:center;background:#15182a;border-bottom:1px solid #292d42}
+h1{margin:0;font-size:28px}h1 span{color:#9875ff}
+header p{color:#aaa;margin:5px;font-size:12px}
+main{max-width:850px;margin:auto;padding:12px}
+.panel{background:#171c2d;padding:15px;border-radius:14px;margin:12px 0;border:1px solid #292f45}
+h2{font-size:16px;margin:0 0 13px}
+button,input,select{font:inherit}
+button{background:#7955f5;color:white;border:0;padding:11px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.secondary{background:#303750}
+input[type=file],input[type=text],input[type=number],select{
+width:100%;padding:11px;background:#252c40;color:white;
+border:1px solid #424b67;border-radius:8px;margin:6px 0}
+label{font-size:12px;color:#b7bfd1}
+.preview{position:relative;background:#000;border-radius:10px;overflow:hidden;margin-top:12px;display:grid;place-items:center;min-height:180px}
+video{width:100%;max-height:380px;display:block;object-fit:contain}
+#titleOverlay{position:absolute;top:42%;left:5%;width:90%;text-align:center;
+font-size:27px;font-weight:bold;text-shadow:2px 2px 5px black;pointer-events:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tools button{font-size:12px;padding:12px 3px}
+.timeline{background:#0b1020;border-radius:10px;padding:12px;overflow:hidden}
+.track{height:43px;border-radius:7px;background:#292f45;margin:9px 0;
+display:flex;align-items:center;padding:8px;color:#d2c9ff;font-size:12px;
+border-left:4px solid #9875ff;overflow:hidden}
+.track.audio{border-left-color:#34c99a}
+.track.text{border-left-color:#ffb34d}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small,.hint{font-size:11px;color:#aab3c7;line-height:1.5}
+#status{color:#bcaaff;font-size:12px;margin-top:10px}
+a{color:#c3b2ff;display:block;margin-top:12px}
+@media(max-width:480px){.tools{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<h1>PRO <span>EDITZ</span></h1>
-<p>Your creative video editor</p>
+<h1>PRO <span>EDITZ 2.0</span></h1>
+<p>CREATE • EDIT • EXPORT</p>
 </header>
 <main>
-<div class="card">
-<h3>Import Video</h3>
-<input type="file" id="file" accept="video/*">
+
+<section class="panel">
+<h2>01 — Import Media</h2>
+<label>Video files</label>
+<input id="videoFile" type="file" accept="video/*">
+<label>Music / Audio</label>
+<input id="audioFile" type="file" accept="audio/*">
+<div class="preview" id="preview">
 <video id="video" controls playsinline></video>
+<div id="titleOverlay"></div>
 </div>
-<div class="card">
-<h3>Text Editor</h3>
-<input id="txt" placeholder="Enter your video title">
-<div id="caption"></div>
+</section>
+
+<section class="panel">
+<h2>02 — Editing Tools</h2>
+<div class="tools">
+<button onclick="setTool('Trim')">✂ Trim</button>
+<button onclick="split()">◫ Split Marker</button>
+<button onclick="setTool('Text')">T Text</button>
+<button onclick="setTool('Filters')">✦ Filters</button>
+<button onclick="setTool('Speed')">↗ Speed</button>
+<button onclick="setTool('Canvas')">▣ Canvas</button>
 </div>
-<div class="card">
-<h3>Video Effects</h3>
-<label>Choose Filter</label>
+<p id="toolInfo" class="hint">Choose a tool to edit your video.</p>
+<div class="grid2">
+<div>
+<label>Start time (seconds)</label>
+<input type="number" id="start" value="0" min="0" step=".1">
+</div>
+<div>
+<label>End time (seconds)</label>
+<input type="number" id="end" value="0" min="0" step=".1">
+</div>
+</div>
+<label>Video title</label>
+<input id="text" type="text" placeholder="Enter your text">
+<div class="grid2">
+<div>
+<label>Filter</label>
 <select id="filter">
 <option value="none">Original</option>
 <option value="grayscale(1)">Black & White</option>
 <option value="sepia(1)">Vintage</option>
-<option value="contrast(1.5)">Cinematic</option>
-<option value="saturate(2)">Vibrant</option>
+<option value="contrast(1.4)">Cinematic</option>
+<option value="saturate(1.8)">Vibrant</option>
 </select>
-<label>Playback Speed</label>
+</div>
+<div>
+<label>Speed</label>
 <select id="speed">
-<option value="0.5">0.5x</option>
+<option value=".5">0.5x</option>
 <option value="1" selected>1x</option>
 <option value="1.5">1.5x</option>
 <option value="2">2x</option>
 </select>
 </div>
-<div class="card">
-<h3>Export Video</h3>
-<button id="export">Export Video</button>
-<a id="download" style="display:none;color:#b9a8ff" download="PRO-EDITZ.webm">Download Video</a>
-<p id="status">Import a video to begin.</p>
 </div>
+<label>Video format</label>
+<select id="ratio">
+<option value="16/9">16:9 Landscape</option>
+<option value="9/16">9:16 Reels / Shorts</option>
+<option value="1/1">1:1 Square</option>
+</select>
+</section>
+
+<section class="panel">
+<h2>03 — Timeline Workspace</h2>
+<div class="timeline">
+<small>VIDEO TRACK</small>
+<div class="track" id="videoTrack">Video — waiting for media</div>
+<small>AUDIO TRACK</small>
+<div class="track audio" id="audioTrack">Audio — waiting for music</div>
+<small>TEXT TRACK</small>
+<div class="track text" id="textTrack">Text — empty</div>
+</div>
+<p class="hint">Split markers are placed at the current playback position. This starter version displays the tracks and markers; it does not yet perform independent multi-clip timeline editing.</p>
+<div id="markers" class="hint">Split markers: none</div>
+</section>
+
+<section class="panel">
+<h2>04 — Export Project</h2>
+<button id="export" style="width:100%">EXPORT VIDEO</button>
+<a id="download" hidden download="PRO-EDITZ-2.webm">Download edited video</a>
+<p id="status">Import a video to begin.</p>
+</section>
 </main>
+
 <script>
-const v=document.getElementById('video');
-const file=document.getElementById('file');
-file.onchange=()=>{
-if(file.files[0]){
-v.src=URL.createObjectURL(file.files[0]);
-document.getElementById('status').textContent='Video imported!';
-}};
-document.getElementById('txt').oninput=e=>{
-document.getElementById('caption').textContent=e.target.value;
-};
-document.getElementById('filter').onchange=e=>{
-v.style.filter=e.target.value;
-};
-document.getElementById('speed').onchange=e=>{
-v.playbackRate=Number(e.target.value);
-};
-document.getElementById('export').onclick=async()=>{
-if(!v.src){alert('Import a video first');return}
-if(!v.captureStream||!window.MediaRecorder){
-alert('Video export is not supported in this browser.');return
+const $=id=>document.getElementById(id);
+const v=$('video');
+let videoURL='',audioURL='',markers=[];
+
+function status(s){$('status').textContent=s}
+function setTool(name){
+$('toolInfo').textContent='Selected tool: '+name+'. Adjust its controls below.';
 }
-const status=document.getElementById('status');
+$('videoFile').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+if(videoURL)URL.revokeObjectURL(videoURL);
+videoURL=URL.createObjectURL(f);
+v.src=videoURL;
+$('videoTrack').textContent='VIDEO: '+f.name;
+v.onloadedmetadata=()=>{
+$('start').value=0;
+$('end').value=v.duration.toFixed(1);
+status('Video loaded successfully.');
+};
+};
+$('audioFile').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+if(audioURL)URL.revokeObjectURL(audioURL);
+audioURL=URL.createObjectURL(f);
+$('audioTrack').textContent='AUDIO: '+f.name;
+status('Audio imported. Preview it separately if needed.');
+};
+$('text').oninput=e=>{
+$('titleOverlay').textContent=e.target.value;
+$('textTrack').textContent=e.target.value?'TEXT: '+e.target.value:'Text — empty';
+};
+$('filter').onchange=e=>v.style.filter=e.target.value;
+$('speed').onchange=e=>v.playbackRate=Number(e.target.value);
+$('ratio').onchange=e=>$('preview').style.aspectRatio=e.target.value;
+function split(){
+if(!v.src){status('Import a video first.');return}
+markers.push(v.currentTime.toFixed(2));
+$('markers').textContent='Split markers: '+markers.join('s, ')+'s';
+status('Marker added at '+v.currentTime.toFixed(2)+' seconds.');
+}
+$('export').onclick=async()=>{
+if(!v.src){status('Import a video first.');return}
+if(!v.captureStream||!window.MediaRecorder){
+status('WebM export is not supported in this browser. Try Chrome.');return
+}
+const start=Math.max(0,Number($('start').value)||0);
+const end=Math.min(v.duration,Number($('end').value)||v.duration);
+if(end<=start){status('End time must be greater than start time.');return}
+const btn=$('export');btn.disabled=true;
 try{
-const stream=v.captureStream();
-const recorder=new MediaRecorder(stream);
+const canvas=document.createElement('canvas');
+canvas.width=1280;canvas.height=720;
+const ctx=canvas.getContext('2d');
+const stream=canvas.captureStream(30);
+const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
 const chunks=[];
 recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-recorder.onstop=()=>{
-const blob=new Blob(chunks,{type:'video/webm'});
-const url=URL.createObjectURL(blob);
-const a=document.getElementById('download');
-a.href=url;a.style.display='block';
-status.textContent='Export complete!';
+const finished=new Promise(resolve=>recorder.onstop=resolve);
+v.pause();
+v.currentTime=start;
+await new Promise(resolve=>v.onseeked=resolve);
+const draw=()=>{
+ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.save();
+ctx.filter=$('filter').value;
+const scale=Math.min(canvas.width/v.videoWidth,canvas.height/v.videoHeight);
+const w=v.videoWidth*scale,h=v.videoHeight*scale;
+ctx.drawImage(v,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+ctx.restore();
+const t=$('text').value;
+if(t){
+ctx.font='bold 48px Arial';ctx.textAlign='center';
+ctx.lineWidth=4;ctx.strokeStyle='black';ctx.fillStyle='white';
+ctx.strokeText(t,640,550,1100);ctx.fillText(t,640,550,1100);
+}
 };
 recorder.start();
-v.currentTime=0;
+v.playbackRate=Number($('speed').value);
 await v.play();
-status.textContent='Recording video...';
-v.onended=()=>{if(recorder.state==='recording')recorder.stop()};
-}catch(e){status.textContent='Export failed. Try Chrome.'}
+status('Exporting. Keep this page open...');
+const timer=setInterval(()=>{
+draw();
+if(v.currentTime>=end||v.ended){
+clearInterval(timer);v.pause();recorder.stop();
+}
+},33);
+await finished;
+stream.getTracks().forEach(t=>t.stop());
+const blob=new Blob(chunks,{type:'video/webm'});
+const a=$('download');
+a.href=URL.createObjectURL(blob);
+a.hidden=false;
+status('Export complete! Download your video.');
+}catch(err){status('Export failed: '+err.message)}
+finally{btn.disabled=false}
 };
 </script>
 </body>
