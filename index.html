@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRO EDITZ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b13;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#15182a}
+h1{margin:0;font-size:30px}h1 span{color:#9474ff}
+p{color:#aaa}
+main{max-width:700px;margin:auto;padding:16px}
+.card{background:#171c2d;padding:16px;border-radius:15px;margin-bottom:15px}
+video{width:100%;background:#000;border-radius:10px;max-height:400px}
+button{background:#7955f5;color:white;border:0;padding:13px;border-radius:9px;font-weight:bold;margin-top:10px;cursor:pointer}
+input,select{width:100%;padding:12px;margin:8px 0;background:#252c40;color:white;border:1px solid #414b65;border-radius:8px}
+label{color:#bbb;font-size:13px}
+#caption{position:relative;text-align:center;font-weight:bold;font-size:25px;color:white;text-shadow:2px 2px 5px black}
+</style>
+</head>
+<body>
+<header>
+<h1>PRO <span>EDITZ</span></h1>
+<p>Your creative video editor</p>
+</header>
+<main>
+<div class="card">
+<h3>Import Video</h3>
+<input type="file" id="file" accept="video/*">
+<video id="video" controls playsinline></video>
+</div>
+<div class="card">
+<h3>Text Editor</h3>
+<input id="txt" placeholder="Enter your video title">
+<div id="caption"></div>
+</div>
+<div class="card">
+<h3>Video Effects</h3>
+<label>Choose Filter</label>
+<select id="filter">
+<option value="none">Original</option>
+<option value="grayscale(1)">Black & White</option>
+<option value="sepia(1)">Vintage</option>
+<option value="contrast(1.5)">Cinematic</option>
+<option value="saturate(2)">Vibrant</option>
+</select>
+<label>Playback Speed</label>
+<select id="speed">
+<option value="0.5">0.5x</option>
+<option value="1" selected>1x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+</div>
+<div class="card">
+<h3>Export Video</h3>
+<button id="export">Export Video</button>
+<a id="download" style="display:none;color:#b9a8ff" download="PRO-EDITZ.webm">Download Video</a>
+<p id="status">Import a video to begin.</p>
+</div>
+</main>
+<script>
+const v=document.getElementById('video');
+const file=document.getElementById('file');
+file.onchange=()=>{
+if(file.files[0]){
+v.src=URL.createObjectURL(file.files[0]);
+document.getElementById('status').textContent='Video imported!';
+}};
+document.getElementById('txt').oninput=e=>{
+document.getElementById('caption').textContent=e.target.value;
+};
+document.getElementById('filter').onchange=e=>{
+v.style.filter=e.target.value;
+};
+document.getElementById('speed').onchange=e=>{
+v.playbackRate=Number(e.target.value);
+};
+document.getElementById('export').onclick=async()=>{
+if(!v.src){alert('Import a video first');return}
+if(!v.captureStream||!window.MediaRecorder){
+alert('Video export is not supported in this browser.');return
+}
+const status=document.getElementById('status');
+try{
+const stream=v.captureStream();
+const recorder=new MediaRecorder(stream);
+const chunks=[];
+recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+recorder.onstop=()=>{
+const blob=new Blob(chunks,{type:'video/webm'});
+const url=URL.createObjectURL(blob);
+const a=document.getElementById('download');
+a.href=url;a.style.display='block';
+status.textContent='Export complete!';
+};
+recorder.start();
+v.currentTime=0;
+await v.play();
+status.textContent='Recording video...';
+v.onended=()=>{if(recorder.state==='recording')recorder.stop()};
+}catch(e){status.textContent='Export failed. Try Chrome.'}
+};
+</script>
+</body>
+</html>
