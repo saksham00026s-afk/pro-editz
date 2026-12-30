@@ -1,286 +1,471 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRO EDITZ 3.0</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b13;color:white;font-family:Arial}
-header{background:#17182c;text-align:center;padding:16px}
-header h1{margin:0;font-size:27px}
-header span{color:#9875ff}
-header p{font-size:11px;color:#aaa}
-main{max-width:750px;margin:auto;padding:12px 12px 95px}
-.panel{background:#171c2d;border:1px solid #292f45;padding:15px;border-radius:15px;margin:12px 0}
-h2{font-size:16px}
-.preview{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
-video{width:100%;max-height:380px}
-#overlay{position:absolute;top:40%;width:90%;left:5%;text-align:center;font-size:27px;font-weight:bold;text-shadow:2px 2px 5px black;pointer-events:none}
-input,select{width:100%;padding:11px;margin:8px 0;background:#272e43;color:white;border:1px solid #424b65;border-radius:8px}
-button{border:0;background:#7955f5;color:white;padding:12px;border-radius:9px;font-weight:bold}
-.toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.toolgrid button{padding:16px 5px}
-.track{background:#292f45;padding:13px;margin:9px 0;border-radius:8px;border-left:4px solid #9875ff;font-size:12px}
-.audio{border-left-color:#34c99a}
-.texttrack{border-left-color:#ffad4c}
-.tabcontent{display:none}
-.tabcontent.active{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;background:#17182c;border-top:1px solid #35314e;display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:transparent;color:#aaa;padding:8px 3px;flex:1;font-size:11px}
-nav button.active{color:#b39cff;background:#28203e}
-nav button span{display:block;font-size:20px;margin-bottom:4px}
-small{color:#aab3c7;font-size:11px}
-#status{color:#bbaaff;font-size:12px}
-.row{display:flex;gap:8px;align-items:center}
-.row button{flex:1}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PRO EDITZ 4.0 — Gen Z Video Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06060c;
+      --surface: rgba(18, 18, 30, 0.82);
+      --surface-solid: #11111d;
+      --surface-2: #19192b;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --lime: #c8ff00;
+      --pink: #ff2e93;
+      --purple: #9b5cff;
+      --cyan: #00f0ff;
+      --amber: #ffb800;
+      --text: #f5f5ff;
+      --muted: #9898b8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(155, 92, 255, 0.22), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(255, 46, 147, 0.18), transparent 32%),
+        radial-gradient(circle at 75% 88%, rgba(0, 240, 255, 0.14), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08));
+      z-index: 0;
+    }
+
+    .display-font { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .mono-font { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+    }
+
+    .pill-lime {
+      background: var(--lime);
+      color: #07070c;
+      font-weight: 800;
+      box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+    }
+    .pill-lime:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 8px 24px rgba(200, 255, 0, 0.28); }
+    .pill-lime:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--border-strong); }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      font-weight: 700;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+    }
+    .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 8px 24px rgba(255, 46, 147, 0.28); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      border: 2px solid #06060c;
+      box-shadow: 0 0 12px rgba(200, 255, 0, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      border: 2px solid #06060c;
+      box-shadow: 0 0 12px rgba(200, 255, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .studio-input, .studio-select {
+      width: 100%;
+      background: rgba(6, 6, 14, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .studio-input:focus, .studio-select:focus {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(200, 255, 0, 0.16);
+    }
+
+    .tab-btn {
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: var(--lime);
+      color: #07070c;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(200, 255, 0, 0.25);
+    }
+    .tab-btn:not(.active) { color: #b4b4cf; }
+    .tab-btn:not(.active):hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+    .chip-active {
+      background: rgba(200, 255, 0, 0.16) !important;
+      border-color: var(--lime) !important;
+      color: var(--lime) !important;
+    }
+
+    .track-lane {
+      position: relative;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .canvas-stage-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      max-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at center, rgba(155, 92, 255, 0.12), transparent 60%),
+        #05050a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 492px;
+      border-radius: 12px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.7);
+      background: #000;
+      display: block;
+    }
+
+    .wave-bar {
+      width: 4px;
+      border-radius: 99px;
+      background: linear-gradient(to top, var(--cyan), var(--lime));
+      transition: height 0.08s linear;
+    }
+
+    .toast-enter { animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(200, 255, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 255, 0, 0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body>
-<header>
-<h1>PRO <span>EDITZ 3.0</span></h1>
-<p>CREATE • EDIT • YOUR STORY</p>
-</header>
-<main>
+<body class="pb-24 lg:pb-8">
+  <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+  <audio id="sourceAudio" crossorigin="anonymous" class="hidden"></audio>
+  <div id="toastHost" class="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
 
-<section class="panel">
-<h2>VIDEO PREVIEW</h2>
-<div class="preview" id="preview">
-<video id="video" controls playsinline></video>
-<div id="overlay"></div>
-</div>
-<p id="status">Import a video to begin editing.</p>
-</section>
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070710]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#c8ff00] via-[#00f0ff] to-[#9b5cff] p-[2px] shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#080812] flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8ff00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="display-font text-lg sm:text-xl font-bold tracking-tight leading-none truncate">
+              <span class="text-white">PRO</span>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#c8ff00] via-[#00f0ff] to-[#ff2e93]">EDITZ 4.0</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#c8ff00]/15 text-[#c8ff00] border border-[#c8ff00]/40">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#c8ff00] pulse-dot"></span>
+              Gen Z Studio
+            </span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#9898b8] mt-0.5 truncate">Create • Remix • Post Viral</p>
+        </div>
+      </div>
 
-<section class="panel tabcontent active" id="edit">
-<h2>✂ EDIT YOUR VIDEO</h2>
-<label>Import video</label>
-<input type="file" id="videoFile" accept="video/*">
-<label>Timeline position</label>
-<input type="range" id="position" min="0" max="100" value="0">
-<div class="row">
-<button id="play">▶ Play / Pause</button>
-<button id="split">Split Marker</button>
-</div>
-<h3>Trim</h3>
-<label>Start time (seconds)</label>
-<input type="number" id="start" value="0" min="0" step=".1">
-<label>End time (seconds)</label>
-<input type="number" id="end" value="0" min="0" step=".1">
-<button id="applyTrim">Apply Trim</button>
-<h3>Canvas ratio</h3>
-<select id="ratio">
-<option value="16/9">16:9 Landscape</option>
-<option value="9/16">9:16 Reels</option>
-<option value="1/1">1:1 Square</option>
-</select>
-</section>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnDemoMode" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
+          <span>⚡</span>
+          <span class="hidden sm:inline">Load Demo Reel</span>
+          <span class="sm:hidden">Demo</span>
+        </button>
+        <label class="pill-lime px-3.5 py-1.5 rounded-full text-xs cursor-pointer flex items-center gap-1.5">
+          <span>＋</span>
+          <span class="hidden sm:inline">Import Video</span>
+          <span class="sm:hidden">Import</span>
+          <input id="headerVideoInput" type="file" accept="video/*" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
 
-<section class="panel tabcontent" id="audio">
-<h2>♫ AUDIO STUDIO</h2>
-<label>Import music</label>
-<input type="file" id="audioFile" accept="audio/*">
-<audio id="music" controls style="width:100%"></audio>
-<label>Music volume</label>
-<input type="range" id="volume" min="0" max="100" value="70">
-<small>Music preview and volume control. Audio mixing into the exported video is not included yet.</small>
-</section>
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
+        <section class="glass-card p-3.5 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="display-font text-sm font-bold uppercase tracking-wider text-white">Live Preview</h2>
+              <span id="ratioBadge" class="mono-font text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#00f0ff] border border-white/10">16:9</span>
+              <span id="sourceModeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#ff2e93]/15 text-[#ff88c2] border border-[#ff2e93]/30 font-semibold">Demo Mode</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="timecodeDisplay" class="mono-font text-xs font-bold px-2.5 py-1 rounded-lg bg-black/50 border border-white/10 text-[#c8ff00]">00:00.0 / 00:12.0</span>
+              <button id="btnMutePreview" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-sm" title="Mute / Unmute">🔊</button>
+            </div>
+          </div>
 
-<section class="panel tabcontent" id="text">
-<h2>T TEXT STUDIO</h2>
-<label>Your caption</label>
-<input type="text" id="caption" placeholder="Write your title here">
-<label>Text size</label>
-<input type="range" id="textSize" min="16" max="65" value="30">
-<label>Text colour</label>
-<select id="textColor">
-<option value="white">White</option>
-<option value="#ffdf55">Yellow</option>
-<option value="#ff7777">Red</option>
-<option value="#9b8cff">Purple</option>
-</select>
-<button id="clearText">Clear Text</button>
-</section>
+          <div class="canvas-stage-wrap">
+            <canvas id="previewCanvas" width="960" height="540"></canvas>
+            <div id="dropOverlay" class="hidden absolute inset-2 rounded-2xl border-2 border-dashed border-[#c8ff00] bg-[#06060c]/90 flex flex-col items-center justify-center gap-2 z-10 pointer-events-none">
+              <span class="text-3xl">🎬</span>
+              <p class="display-font font-bold text-[#c8ff00]">Drop your clip to remix</p>
+            </div>
+          </div>
 
-<section class="panel tabcontent" id="effects">
-<h2>✦ EFFECTS STUDIO</h2>
-<label>Video filter</label>
-<select id="filter">
-<option value="none">Original</option>
-<option value="grayscale(1)">Black & White</option>
-<option value="sepia(1)">Vintage</option>
-<option value="contrast(1.4)">Cinematic</option>
-<option value="saturate(1.8)">Vibrant</option>
-<option value="brightness(1.2)">Bright</option>
-</select>
-<label>Playback speed</label>
-<select id="speed">
-<option value=".5">0.5x</option>
-<option value="1" selected>1x</option>
-<option value="1.5">1.5x</option>
-<option value="2">2x</option>
-</select>
-</section>
+          <div class="mt-4 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <input id="scrubSlider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Timeline position" />
+            </div>
 
-<section class="panel tabcontent" id="export">
-<h2>⬇ EXPORT PROJECT</h2>
-<label>Export quality</label>
-<select id="quality">
-<option value="1">Standard</option>
-<option value="2">High bitrate</option>
-</select>
-<button id="exportBtn" style="width:100%">EXPORT VIDEO</button>
-<a id="download" hidden download="PRO-EDITZ-3.webm">Download your video</a>
-<small>Exports WebM video. Export dimensions follow the source video. Browser support and performance vary by device.</small>
-</section>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="btnPlayPause" type="button" class="pill-lime px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                  <span id="playIcon">▶</span>
+                  <span id="playLabel">Play</span>
+                </button>
+                <button id="btnStepBack" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold mono-font">-1s</button>
+                <button id="btnStepFwd" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold mono-font">+1s</button>
+                <button id="btnSplitMarker" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                  <span>✂</span><span>Split Marker</span>
+                </button>
+              </div>
+              <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-[#9898b8]">
+                <span class="px-1.5 py-0.5 rounded bg-white/10 mono-font text-white">Space</span> Play
+                <span class="px-1.5 py-0.5 rounded bg-white/10 mono-font text-white ml-1">M</span> Mark
+              </div>
+            </div>
+          </div>
+        </section>
 
-<section class="panel">
-<h2>YOUR TIMELINE</h2>
-<div class="track" id="videoTrack">VIDEO TRACK — Empty</div>
-<div class="track audio" id="audioTrack">AUDIO TRACK — Empty</div>
-<div class="track texttrack" id="textTrack">TEXT TRACK — Empty</div>
-<div id="markers"><small>Split markers: none</small></div>
-</section>
-</main>
+        <section class="glass-card p-3.5 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="display-font text-sm font-bold uppercase tracking-wider text-white">Timeline Studio</h2>
+              <span id="trimSummaryBadge" class="mono-font text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[#9898b8]">Full Clip</span>
+            </div>
+            <button id="btnClearMarkers" type="button" class="text-[11px] font-semibold text-[#9898b8] hover:text-[#ff2e93] transition-colors">Clear markers</button>
+          </div>
 
-<nav>
-<button class="active" data-tab="edit"><span>✂</span>Edit</button>
-<button data-tab="audio"><span>♫</span>Audio</button>
-<button data-tab="text"><span>T</span>Text</button>
-<button data-tab="effects"><span>✦</span>Effects</button>
-<button data-tab="export"><span>⬇</span>Export</button>
-</nav>
+          <div class="relative flex flex-col gap-2.5" id="timelineTracks">
+            <div id="playheadLine" class="absolute top-0 bottom-0 w-[2px] bg-[#c8ff00] shadow-[0_0_10px_#c8ff00] z-20 pointer-events-none" style="left: 0%;">
+              <div class="w-2.5 h-2.5 -ml-[4px] -mt-1 rounded-full bg-[#c8ff00]"></div>
+            </div>
 
-<script>
-const $=id=>document.getElementById(id);
-const v=$('video');
-let videoURL='',audioURL='',markers=[];
-function say(t){$('status').textContent=t}
+            <div class="track-lane flex items-center px-3 cursor-pointer" data-seek-lane="true">
+              <div id="trimRegionBar" class="absolute top-0 bottom-0 bg-[#9b5cff]/25 border-x-2 border-[#9b5cff]" style="left:0%; width:100%;"></div>
+              <div class="relative z-10 flex items-center justify-between w-full pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#9b5cff]"></span>
+                  <span class="text-[11px] font-bold tracking-wide text-white uppercase">Video</span>
+                </div>
+                <span id="videoTrackLabel" class="text-[11px] text-[#d5c6ff] truncate max-w-[65%]">Demo Reel • Kinetic Neon Loop</span>
+              </div>
+              <div id="markerPins" class="absolute inset-0 pointer-events-none z-10"></div>
+            </div>
 
-document.querySelectorAll('nav button').forEach(b=>{
-b.onclick=()=>{
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-document.querySelectorAll('.tabcontent').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-$(b.dataset.tab).classList.add('active');
-};
-});
+            <div class="track-lane flex items-center px-3 cursor-pointer" data-seek-lane="true">
+              <div id="audioRegionBar" class="absolute top-0 bottom-0 left-0 bg-[#00f0ff]/18 border-l-2 border-[#00f0ff]" style="width:0%;"></div>
+              <div class="relative z-10 flex items-center justify-between w-full pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#00f0ff]"></span>
+                  <span class="text-[11px] font-bold tracking-wide text-white uppercase">Audio</span>
+                </div>
+                <span id="audioTrackLabel" class="text-[11px] text-[#9beeff] truncate max-w-[65%]">No music loaded</span>
+              </div>
+            </div>
 
-$('videoFile').onchange=e=>{
-const f=e.target.files[0];if(!f)return;
-if(videoURL)URL.revokeObjectURL(videoURL);
-videoURL=URL.createObjectURL(f);v.src=videoURL;
-$('videoTrack').textContent='VIDEO — '+f.name;
-v.onloadedmetadata=()=>{
-$('end').value=v.duration.toFixed(1);
-$('position').max=v.duration;
-say('Video loaded successfully!');
-};
-};
+            <div class="track-lane flex items-center px-3 cursor-pointer" data-seek-lane="true">
+              <div id="textRegionBar" class="absolute top-0 bottom-0 left-0 bg-[#ffb800]/22 border-l-2 border-[#ffb800]" style="width:100%;"></div>
+              <div class="relative z-10 flex items-center justify-between w-full pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#ffb800]"></span>
+                  <span class="text-[11px] font-bold tracking-wide text-white uppercase">Text / FX</span>
+                </div>
+                <span id="textTrackLabel" class="text-[11px] text-[#ffe08a] truncate max-w-[65%]">PRO EDITZ 4.0 🔥</span>
+              </div>
+            </div>
+          </div>
 
-$('audioFile').onchange=e=>{
-const f=e.target.files[0];if(!f)return;
-if(audioURL)URL.revokeObjectURL(audioURL);
-audioURL=URL.createObjectURL(f);
-$('music').src=audioURL;
-$('audioTrack').textContent='AUDIO — '+f.name;
-};
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold text-[#9898b8]">Split markers:</span>
+            <div id="markerChips" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-[#707090] italic">none yet — tap Split Marker</span>
+            </div>
+          </div>
+        </section>
+      </div>
 
-$('volume').oninput=e=>$('music').volume=e.target.value/100;
-$('play').onclick=()=>v.paused?v.play():v.pause();
+      <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+        <nav class="hidden lg:grid grid-cols-5 gap-1 p-1.5 glass-card !rounded-2xl" aria-label="Studio tools">
+          <button type="button" data-tab="edit" class="tab-btn active py-2 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5"><span>✂</span><span>Edit</span></button>
+          <button type="button" data-tab="audio" class="tab-btn py-2 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5"><span>♫</span><span>Audio</span></button>
+          <button type="button" data-tab="text" class="tab-btn py-2 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5"><span>T</span><span>Text</span></button>
+          <button type="button" data-tab="fx" class="tab-btn py-2 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5"><span>✦</span><span>FX</span></button>
+          <button type="button" data-tab="export" class="tab-btn py-2 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5"><span>⬇</span><span>Export</span></button>
+        </nav>
 
-v.ontimeupdate=()=>{
-$('position').value=v.currentTime;
-};
-$('position').oninput=e=>{
-if(v.src)v.currentTime=Number(e.target.value);
-};
+        <section class="glass-card p-4 sm:p-5">
+          <!-- TAB 1: EDIT -->
+          <div id="panel-edit" class="studio-panel flex flex-col gap-5">
+            <div>
+              <h2 class="display-font text-base font-bold text-white flex items-center gap-2"><span class="text-[#c8ff00]">✂</span> Edit Studio</h2>
+              <p class="text-xs text-[#9898b8] mt-0.5">Import your clip, frame it for Reels or YouTube, and trim cleanly.</p>
+            </div>
+            <label for="videoFileInput" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] hover:bg-white/[0.06] hover:border-[#c8ff00]/60 transition cursor-pointer text-center">
+              <span class="text-2xl">🎥</span>
+              <span class="text-xs font-bold text-white">Choose a video or drag &amp; drop</span>
+              <span id="videoFileMeta" class="text-[11px] text-[#9898b8]">MP4, WebM, MOV supported • Currently on Demo Reel</span>
+              <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
+            </label>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-[#b4b4cf]">Canvas Ratio</label>
+                <button id="btnFitMode" type="button" class="text-[11px] font-semibold text-[#00f0ff] hover:underline">Fit: Cover</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2" id="ratioButtons">
+                <button type="button" data-ratio="16:9" class="ratio-btn chip-active btn-ghost py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-between"><span>16:9 YouTube</span><span class="mono-font text-[10px] opacity-75">HD</span></button>
+                <button type="button" data-ratio="9:16" class="ratio-btn btn-ghost py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-between"><span>9:16 Reels</span><span class="mono-font text-[10px] opacity-75">TT</span></button>
+                <button type="button" data-ratio="1:1" class="ratio-btn btn-ghost py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-between"><span>1:1 Square</span><span class="mono-font text-[10px] opacity-75">IG</span></button>
+                <button type="button" data-ratio="4:5" class="ratio-btn btn-ghost py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-between"><span>4:5 Feed</span><span class="mono-font text-[10px] opacity-75">IG</span></button>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#b4b4cf]">Trim Range (sec)</h3>
+                <button id="btnResetTrim" type="button" class="text-[11px] font-semibold text-[#9898b8] hover:text-white">Reset</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="trimStart" class="text-[11px] text-[#9898b8] block mb-1">Start</label>
+                  <div class="flex gap-1">
+                    <input id="trimStart" type="number" min="0" step="0.1" value="0" class="studio-input mono-font !py-2" />
+                    <button id="btnSetIn" type="button" class="btn-ghost px-2 rounded-xl text-[10px] font-bold shrink-0" title="Set to playhead">IN</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="trimEnd" class="text-[11px] text-[#9898b8] block mb-1">End</label>
+                  <div class="flex gap-1">
+                    <input id="trimEnd" type="number" min="0" step="0.1" value="12" class="studio-input mono-font !py-2" />
+                    <button id="btnSetOut" type="button" class="btn-ghost px-2 rounded-xl text-[10px] font-bold shrink-0" title="Set to playhead">OUT</button>
+                  </div>
+                </div>
+              </div>
+              <button id="btnApplyTrim" type="button" class="pill-lime w-full py-2.5 rounded-xl text-xs">Apply Trim</button>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnFlipH" type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"><span>⇄</span> Mirror Video</button>
+              <button id="btnLoopToggle" type="button" class="chip-active btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"><span>↻</span> Loop On</button>
+            </div>
+          </div>
 
-$('split').onclick=()=>{
-if(!v.src)return say('Import video first.');
-markers.push(v.currentTime.toFixed(2));
-$('markers').textContent='Split markers: '+markers.join('s, ')+'s';
-say('Timeline marker added.');
-};
-
-$('applyTrim').onclick=()=>{
-if(!v.src)return say('Import video first.');
-const s=Number($('start').value),e=Number($('end').value);
-if(s<0||e<=s||e>v.duration)return say('Check your trim times.');
-v.currentTime=s;
-say('Trim range selected. Export will use this range.');
-};
-
-$('ratio').onchange=e=>$('preview').style.aspectRatio=e.target.value;
-
-function updateText(){
-$('overlay').textContent=$('caption').value;
-$('overlay').style.fontSize=$('textSize').value+'px';
-$('overlay').style.color=$('textColor').value;
-$('textTrack').textContent=$('caption').value?'TEXT — '+$('caption').value:'TEXT TRACK — Empty';
-}
-['caption','textSize','textColor'].forEach(id=>$(id).oninput=updateText);
-$('clearText').onclick=()=>{$('caption').value='';updateText()};
-
-$('filter').onchange=e=>v.style.filter=e.target.value;
-$('speed').onchange=e=>v.playbackRate=Number(e.target.value);
-
-$('exportBtn').onclick=async()=>{
-if(!v.src)return say('Import a video first.');
-if(!v.captureStream||!window.MediaRecorder)return say('WebM export is not supported in this browser.');
-const s=Number($('start').value)||0;
-const e=Number($('end').value)||v.duration;
-if(s<0||e<=s||e>v.duration)return say('Please check trim settings.');
-const btn=$('exportBtn');btn.disabled=true;
-let recorder,timer;
-try{
-const canvas=document.createElement('canvas');
-canvas.width=v.videoWidth;canvas.height=v.videoHeight;
-const ctx=canvas.getContext('2d');
-const stream=canvas.captureStream(30);
-const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
-recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-const chunks=[];
-recorder.ondataavailable=x=>{if(x.data.size)chunks.push(x.data)};
-const stopped=new Promise(resolve=>recorder.onstop=resolve);
-v.pause();
-v.currentTime=s;
-await new Promise(resolve=>{v.onseeked=resolve});
-const draw=()=>{
-ctx.filter=$('filter').value;
-ctx.drawImage(v,0,0,canvas.width,canvas.height);
-ctx.filter='none';
-const t=$('caption').value;
-if(t){
-ctx.font='bold '+$('textSize').value+'px Arial';
-ctx.textAlign='center';ctx.lineWidth=4;
-ctx.strokeStyle='black';ctx.fillStyle=$('textColor').value;
-ctx.strokeText(t,canvas.width/2,canvas.height*.78,canvas.width*.9);
-ctx.fillText(t,canvas.width/2,canvas.height*.78,canvas.width*.9);
-}
-};
-recorder.start();
-v.playbackRate=Number($('speed').value);
-await v.play();
-say('Exporting. Keep this page open.');
-timer=setInterval(()=>{
-draw();
-if(v.currentTime>=e||v.ended){
-clearInterval(timer);v.pause();recorder.stop();
-}
-},33);
-await stopped;
-stream.getTracks().forEach(t=>t.stop());
-const blob=new Blob(chunks,{type:'video/webm'});
-const a=$('download');
-a.href=URL.createObjectURL(blob);
-a.hidden=false;
-say('Export finished! Download your video.');
-}catch(err){
-if(timer)clearInterval(timer);
-say('Export error: '+err.message);
-}finally{btn.disabled=false}
-};
-</script>
-</body>
-</html>
+          <!-- TAB 2: AUDIO -->
+          <div id="panel-audio" class="studio-panel hidden flex-col gap-5">
+            <div>
+              <h2 class="display-font text-base font-bold text-white flex items-center gap-2"><span class="text-[#00f0ff]">♫</span> Audio Studio</h2>
+              <p class="text-xs text-[#9898b8] mt-0.5">Layer your soundtrack and mix it straight into the exported WebM.</p>
+            </div>
+            <label for="audioFileInput" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-dashed border-[#00f0ff]/35 bg-[#00f0ff]/[0.04] hover:bg-[#00f0ff]/[0.08] transition cursor-pointer text-center">
+              <span class="text-2xl">🎧</span>
+              <span class="text-xs font-bold text-white">Import music / voiceover</span>
+              <span id="audioFileMeta" class="text-[11px] text-[#9beeff]">MP3, WAV, M4A, OGG • No track loaded</span>
+              <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+            </label>
+            <div class="h-16 rounded-2xl bg-black/45 border border-white/10 px-4 flex items-center justify-center gap-1.5" id="waveformViz"></div>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="musicVolume" class="text-xs font-bold uppercase tracking-wider text-[#b4b4cf]">Music Volume</label>
+                <span id="musicVolumeVal" class="mono-font text-xs font-bold text-[#00f0ff]">70%</span>
+              </div>
+              <input id="musicVolume" type="range" min="0" max="100" value="70" />
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="videoVolume" class="text-xs font-bold uppercase tracking-wider text-[#b4b4cf]">Original Clip Audio</label>
+                <span id="videoVolumeVal" class="mono-font text-xs font-bold text-[#9b5cff]">100%</span>
+              </div>
+              <input id="videoVolume" type="range" min="0" max="100" value="100" />
+            </div>
+            <div class="flex gap-2">
+              <button id="btnToggleAudioMute" type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold">Mute Music</button>
+              <button id="btnRemoveAudio" type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold text-[#ff88c2]">Remove Track</button>
+            </div>
+            <p class="text-[11px] text-[#9898b8] leading-relaxed bg-white/[0.03] border border-white/10 rounded-xl p-3"> 
